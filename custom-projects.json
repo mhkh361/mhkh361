@@ -1,0 +1,28 @@
+{
+  "projects": [
+    {
+      "id": "obhin-web",
+      "title": "Obhin-web",
+      "repoName": "Obhin-web",
+      "repoUrl": "https://github.com/mhkh361/Obhin-web",
+      "liveUrl": "https://obhin-web.vercel.app",
+      "status": "Live",
+      "group": "current",
+      "description": "Autonomous AI Workspace with multi-provider BYOK keys and client-side privacy (Zero Personal Data / No PII).",
+      "topics": ["ai-workspace", "byok", "local-first"],
+      "features": []
+    },
+    {
+      "id": "habit-ledger",
+      "title": "Habit Ledger",
+      "repoName": "habit-ledger",
+      "repoUrl": "https://github.com/mhkh361/habit-ledger",
+      "liveUrl": "https://mhkh361.github.io/habit-ledger/",
+      "status": "Live",
+      "group": "current",
+      "description": "Local-first cognitive habit ledger PWA with a reactive SVG HUD, IndexedDB/Web Audio smart alarms, and Bangla/English natural-language scheduling.",
+      "topics": ["pwa", "local-first", "habit-tracker", "web-audio"],
+      "features": []
+    }
+  ]
+}
