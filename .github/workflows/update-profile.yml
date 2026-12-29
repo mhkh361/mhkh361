@@ -34,7 +34,7 @@ jobs:
 
       - name: Install image dependencies if source portrait exists
         run: |
-          if ls assets/source-face.jpg assets/source-face.jpeg assets/source-face.png >/dev/null 2>&1; then
+          if [ -f assets/source-face.jpg ] || [ -f assets/source-face.jpeg ] || [ -f assets/source-face.png ]; then
             python -m pip install --upgrade pip pillow numpy
           fi
 
