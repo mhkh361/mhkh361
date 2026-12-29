@@ -8,8 +8,8 @@
       "liveUrl": "https://obhin-web.vercel.app",
       "status": "Live",
       "group": "current",
-      "description": "Autonomous AI Workspace with multi-provider BYOK keys and client-side privacy (Zero Personal Data / No PII).",
-      "topics": ["ai-workspace", "byok", "local-first"],
+      "description": "AI workspace portal with multi-provider BYOK keys, toggleable skills, and zero-PII metrics.",
+      "topics": [],
       "features": []
     },
     {
@@ -21,7 +21,7 @@
       "status": "Live",
       "group": "current",
       "description": "Local-first habit ledger PWA with IndexedDB/Web Audio smart alarms and Bangla/English scheduling.",
-      "topics": ["pwa", "local-first", "habit-tracker", "web-audio"],
+      "topics": [],
       "features": []
     }
   ]

@@ -129,8 +129,8 @@ def _compute_metrics(user: dict) -> dict:
             if lang and size > 0:
                 lang_bytes[lang] = lang_bytes.get(lang, 0) + size
 
-    # Show real total non-fork public repository count from GitHub.
-    public_repos = int(repos.get("totalCount", project_repo_count))
+    # Match language share: count non-fork public project repos (excluding mhkh361 profile repo).
+    public_repos = project_repo_count
 
     top_langs = sorted(lang_bytes.items(), key=lambda kv: (-kv[1], kv[0]))[:4]
     total_bytes = sum(v for _, v in top_langs) or 1
