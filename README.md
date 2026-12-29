@@ -36,7 +36,7 @@ pub const FAHAD: Engineer = Engineer {
 
 <!-- AUTO-CURRENT-WORK:START -->
 ### Habit Ledger
-**Live** — [Repository](https://github.com/mhkh361/habit-ledger) · [Live Demo](https://mhkh361.github.io/habit-ledger/) — `pwa` · `local-first` · `habit-tracker` · `web-audio`
+**Live** — [Repository](https://github.com/mhkh361/habit-ledger) · [Live Demo](https://mhkh361.github.io/habit-ledger/) — `javascript` · `pwa` · `local-first` · `habit-tracker` · `web-audio`
 
 Local-first cognitive habit ledger PWA with a reactive SVG HUD, IndexedDB/Web Audio smart alarms, and Bangla/English natural-language scheduling.
 
@@ -53,7 +53,7 @@ Local-first cognitive habit ledger PWA with a reactive SVG HUD, IndexedDB/Web Au
 ---
 
 ### Obhin-web
-**Live** — [Repository](https://github.com/mhkh361/Obhin-web) · [Live Demo](https://obhin-web.vercel.app) — `ai-workspace` · `byok` · `local-first`
+**Live** — [Repository](https://github.com/mhkh361/Obhin-web) · [Live Demo](https://obhin-web.vercel.app) — `typescript` · `ai-workspace` · `byok` · `local-first`
 
 Autonomous AI Workspace with multi-provider BYOK keys and client-side privacy (Zero Personal Data / No PII).
 
@@ -68,7 +68,7 @@ Autonomous AI Workspace with multi-provider BYOK keys and client-side privacy (Z
 ## Topics & Core Expertise
 
 <!-- AUTO-TOPICS:START -->
-`local-first` · `ai-workspace` · `byok` · `habit-tracker` · `pwa` · `web-audio`
+`local-first` · `ai-workspace` · `byok` · `habit-tracker` · `javascript` · `pwa` · `typescript` · `web-audio`
 <!-- AUTO-TOPICS:END -->
 
 ## Earlier / Past Work
