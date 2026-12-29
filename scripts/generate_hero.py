@@ -270,7 +270,7 @@ def _try_build_face_dots(source_path: Path) -> tuple[str, str, tuple[int, int]] 
 
 
 def build_hero_svg(right_visual: str) -> str:
-    handle = escape("mhkh361 · Bangladesh")
+    handle = escape("fahad · kh · mhkh361 · Bangladesh")
     title = escape("Mahamud Hasan Fahad")
     subtitle = escape("Systems & AI Workspace Builder")
     status_label = escape("Building in public")

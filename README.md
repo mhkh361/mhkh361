@@ -2,7 +2,7 @@
 
 ## About Me
 
-I am **Mahamud Hasan Fahad** (`mhkh361`), based in Bangladesh. Most of my work starts with data shape and runtime footprint: modular web apps, relational SQL schemas, client-side BYOK key handling, and small tools written in **Rust** or **Node.js / TypeScript**.
+I am **Mahamud Hasan Fahad** (Fahad KH · `mhkh361`), based in Bangladesh. Most of my work starts with data shape and runtime footprint: modular web apps, relational SQL schemas, client-side BYOK key handling, and small tools written in **Rust** or **Node.js / TypeScript**.
 
 I prefer software that runs locally when it can, stays light on memory and CPU, and avoids dependencies it does not need.
 
