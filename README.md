@@ -1,10 +1,10 @@
-<img src="./assets/profile-hero.svg" alt="Mahamud Hasan Fahad — Profile Hero" width="100%" />
+<img src="./assets/profile-hero.svg" alt="Mahamud Hasan Fahad" width="100%" />
 
 ## About Me
 
-I am **Mahamud Hasan Fahad** (`mhkh361`), pursuing a B.Sc. in Computer Science & Engineering at **Feni University**, Bangladesh. I approach software systems and architecture first: modular web platforms, lightweight low-resource tooling built with **Rust** and **Node.js / TypeScript**, reliable relational databases, and privacy-respecting client-side / BYOK AI execution workflows.
+I am **Mahamud Hasan Fahad** (`mhkh361`), based in Bangladesh. Most of my work starts with data shape and runtime footprint: modular web apps, relational SQL schemas, client-side BYOK key handling, and small tools written in **Rust** or **Node.js / TypeScript**.
 
-My engineering bar is straightforward: build clean, maintainable software that stays lean on memory and CPU, avoids unnecessary runtime dependencies, and scales naturally into autonomous AI and local-first tools.
+I prefer software that runs locally when it can, stays light on memory and CPU, and avoids dependencies it does not need.
 
 ```rust
 pub struct Engineer {
@@ -32,13 +32,12 @@ pub const FAHAD: Engineer = Engineer {
 <!-- SOCIAL-LINKS:START -->
 <!-- SOCIAL-LINKS:END -->
 
-## Project Showcase — Currently Active
+## Project Showcase
 
 <!-- AUTO-CURRENT-WORK:START -->
-### Habit Ledger
-**Live** — [Repository](https://github.com/mhkh361/habit-ledger) · [Live Demo](https://mhkh361.github.io/habit-ledger/) — `javascript` · `pwa` · `local-first` · `habit-tracker` · `web-audio`
+<a href="https://mhkh361.github.io/habit-ledger/"><img src="./assets/cards/card-habit-ledger.svg" alt="Habit Ledger" width="100%" /></a>
 
-Local-first cognitive habit ledger PWA with a reactive SVG HUD, IndexedDB/Web Audio smart alarms, and Bangla/English natural-language scheduling.
+[Live Demo](https://mhkh361.github.io/habit-ledger/) · [Repository](https://github.com/mhkh361/habit-ledger)
 
 <details open>
 <summary>Key Features & Highlights</summary>
@@ -50,17 +49,14 @@ Local-first cognitive habit ledger PWA with a reactive SVG HUD, IndexedDB/Web Au
 
 </details>
 
----
+<a href="https://obhin-web.vercel.app"><img src="./assets/cards/card-obhin-web.svg" alt="Obhin-web" width="100%" /></a>
 
-### Obhin-web
-**Live** — [Repository](https://github.com/mhkh361/Obhin-web) · [Live Demo](https://obhin-web.vercel.app) — `typescript` · `ai-workspace` · `byok` · `local-first`
-
-Autonomous AI Workspace with multi-provider BYOK keys and client-side privacy (Zero Personal Data / No PII).
+[Live Demo](https://obhin-web.vercel.app) · [Repository](https://github.com/mhkh361/Obhin-web)
 
 <details open>
 <summary>Key Features & Highlights</summary>
 
-- Feature summary will populate automatically once a public README defines highlights.
+- Highlights will populate automatically once a public README lists key features.
 
 </details>
 <!-- AUTO-CURRENT-WORK:END -->
@@ -77,9 +73,15 @@ Autonomous AI Workspace with multi-provider BYOK keys and client-side privacy (Z
 All public repositories are currently active above.
 <!-- AUTO-PAST-WORK:END -->
 
+## Contribution Visuals
+
+<img src="./assets/activity-overview.svg" alt="Contribution overview" width="100%" />
+
+<img src="https://raw.githubusercontent.com/mhkh361/mhkh361/output/github-contribution-grid-snake-dark.svg" alt="Contribution grid snake" width="100%" />
+
 ## Open-Source Momentum
 
-This profile updates automatically as builds graduate from private development to public open-source releases. Ongoing focus stays on expanding public contributions, architecture documentation, and reproducible live demos.
+This README syncs automatically as projects move from private repos to public releases. Over time, the goal is straightforward: more public commits, clear architecture notes, and working live demos.
 
 ---
 

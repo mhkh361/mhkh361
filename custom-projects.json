@@ -20,7 +20,7 @@
       "liveUrl": "https://mhkh361.github.io/habit-ledger/",
       "status": "Live",
       "group": "current",
-      "description": "Local-first cognitive habit ledger PWA with a reactive SVG HUD, IndexedDB/Web Audio smart alarms, and Bangla/English natural-language scheduling.",
+      "description": "Local-first habit ledger PWA with IndexedDB/Web Audio smart alarms and Bangla/English scheduling.",
       "topics": ["pwa", "local-first", "habit-tracker", "web-audio"],
       "features": []
     }

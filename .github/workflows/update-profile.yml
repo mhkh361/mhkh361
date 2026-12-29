@@ -41,12 +41,18 @@ jobs:
       - name: Generate profile hero SVG
         run: python scripts/generate_hero.py
 
+      - name: Generate activity overview SVG
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROFILE_TOKEN: ${{ secrets.PROFILE_TOKEN }}
+        run: python scripts/generate_activity.py
+
       - name: Set up Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: "22"
 
-      - name: Sync README.md from GitHub API
+      - name: Sync README.md and project cards from GitHub API
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/update_readme.mjs

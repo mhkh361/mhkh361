@@ -1,4 +1,4 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -11,6 +11,7 @@ const MAX_FEATURE_LEN = 160;
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const README_PATH = path.join(ROOT_DIR, "README.md");
 const CUSTOM_PATH = path.join(ROOT_DIR, "custom-projects.json");
+const CARDS_DIR = path.join(ROOT_DIR, "assets", "cards");
 
 const REQUIRED_MARKERS = [
   ["<!-- AUTO-CURRENT-WORK:START -->", "<!-- AUTO-CURRENT-WORK:END -->"],
@@ -22,10 +23,20 @@ const REQUIRED_MARKERS = [
 const FEATURE_HEADING_RE =
   /^(?:key\s+)?features?$|^core\s+features?$|^highlights?$|^core\s+highlights\b|^capabilities$|^what\s+it\s+does$|^architecture$/i;
 
+const MONO_FONT = "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+const SANS_FONT = "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
+
 function normalizeKey(value) {
   return String(value || "")
     .toLowerCase()
     .replace(/[^a-z0-9]/g, "");
+}
+
+function slugId(value) {
+  return String(value || "project")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "") || "project";
 }
 
 function escapeText(value) {
@@ -33,6 +44,15 @@ function escapeText(value) {
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll("|", "\\|");
+}
+
+function escapeXml(value) {
+  return String(value || "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&apos;");
 }
 
 function buildHeaders(accept = "application/vnd.github+json") {
@@ -82,10 +102,8 @@ async function fetchAllPublicRepos() {
 async function fetchRawReadme(repoName) {
   const url = `https://api.github.com/repos/${GITHUB_USER}/${encodeURIComponent(repoName)}/readme`;
   const res = await fetch(url, { headers: buildHeaders("application/vnd.github.raw") });
-  if (res.status === 404) return "";
-  if (!res.ok) return "";
-  const text = await res.text();
-  return text || "";
+  if (res.status === 404 || !res.ok) return "";
+  return (await res.text()) || "";
 }
 
 function stripMarkdownNoise(md) {
@@ -101,7 +119,7 @@ function stripMarkdownNoise(md) {
 }
 
 function cleanLine(text) {
-  const stripped = String(text || "")
+  return String(text || "")
     .replace(/\*\*([^*]+)\*\*/g, "$1")
     .replace(/__([^_]+)__/g, "$1")
     .replace(/\*([^*]+)\*/g, "$1")
@@ -113,11 +131,10 @@ function cleanLine(text) {
     .replace(/:\s+/, ": ")
     .replace(/\s+/g, " ")
     .trim();
-  return stripped;
 }
 
 function trimAtWord(text, maxLen = MAX_FEATURE_LEN) {
-  const clean = text.trim();
+  const clean = String(text || "").trim();
   if (clean.length <= maxLen) return clean;
   const sliced = clean.slice(0, maxLen - 1);
   const lastSpace = sliced.lastIndexOf(" ");
@@ -167,13 +184,15 @@ function extractFeatures(rawReadme) {
   }
   flush();
 
-  // Prefer the best matching feature/highlights heading; include child subheadings.
   let bestBullets = [];
   for (let i = 0; i < sections.length; i += 1) {
     const sec = sections[i];
     if (!sec.heading) continue;
     const normalizedHeading = sec.heading.replace(/&/g, "and").trim();
-    if (!FEATURE_HEADING_RE.test(sec.heading) && !/features|highlights|capabilities|what it does|architecture/i.test(normalizedHeading)) {
+    if (
+      !FEATURE_HEADING_RE.test(sec.heading) &&
+      !/features|highlights|capabilities|what it does|architecture/i.test(normalizedHeading)
+    ) {
       continue;
     }
     const collectedLines = [...sec.lines];
@@ -189,11 +208,9 @@ function extractFeatures(rawReadme) {
   }
   if (bestBullets.length > 0) return bestBullets;
 
-  // Fallback 1: leading bullets anywhere in the README.
   const leadingBullets = extractBulletsFromLines(lines);
   if (leadingBullets.length > 0) return leadingBullets;
 
-  // Fallback 2: first 1-2 declarative sentences.
   const prose = lines
     .filter((l) => l.trim() && !l.trim().startsWith("#") && !l.trim().startsWith(">") && !l.trim().startsWith("|"))
     .map(cleanLine)
@@ -239,7 +256,7 @@ function mergeProjects(customList, publicRepos) {
     const repoFeatures = repo ? repo.extractedFeatures || [] : [];
 
     merged.push({
-      id: entry.id || normalizeKey(entry.title || entry.repoName),
+      id: slugId(entry.id || entry.title || entry.repoName),
       title: nonEmptyString(entry.title, repo?.name || "Untitled Project"),
       repoName: nonEmptyString(entry.repoName, repo?.name || ""),
       repoUrl: nonEmptyString(entry.repoUrl, repo?.html_url || ""),
@@ -265,7 +282,7 @@ function mergeProjects(customList, publicRepos) {
     const pushedMs = repo.pushed_at ? Date.parse(repo.pushed_at) : 0;
     const isActive = !repo.archived && pushedMs >= cutoffMs;
     merged.push({
-      id: normalizeKey(repo.name),
+      id: slugId(repo.name),
       title: repo.name,
       repoName: repo.name,
       repoUrl: repo.html_url || "",
@@ -285,25 +302,114 @@ function mergeProjects(customList, publicRepos) {
   return merged;
 }
 
-function formatMetaRow(project) {
-  const links = [];
-  if (project.repoUrl) links.push(`[Repository](${project.repoUrl})`);
-  if (project.liveUrl) links.push(`[Live Demo](${project.liveUrl})`);
-
+function collectTags(project, limit = 4) {
+  const seen = new Set();
   const tags = [];
-  if (project.language) tags.push(`\`${escapeText(project.language.toLowerCase())}\``);
-  for (const topic of project.topics) {
-    const clean = String(topic || "").trim().toLowerCase();
-    if (clean && !tags.includes(`\`${escapeText(clean)}\``)) {
-      tags.push(`\`${escapeText(clean)}\``);
+  const push = (val) => {
+    const clean = String(val || "").trim().toLowerCase();
+    if (!clean || seen.has(clean)) return;
+    seen.add(clean);
+    tags.push(clean);
+  };
+  if (project.language) push(project.language);
+  for (const t of project.topics || []) push(t);
+  return tags.slice(0, limit);
+}
+
+function renderCardSvg(project) {
+  const width = 860;
+  const height = 132;
+  const isLive = project.status.toLowerCase() === "live";
+  const statusColor = isLive ? "#3fb950" : "#58a6ff";
+  const statusLabel = isLive ? "Live" : escapeXml(project.status || "Active");
+
+  // Status dot gently breathes only for Live deployments.
+  const dotAnim = isLive
+    ? `<animate attributeName="opacity" values="0.65;1;0.65" dur="4.2s" repeatCount="indefinite" />`
+    : "";
+
+  const tags = collectTags(project, 4);
+  let cursorX = width - 24;
+  const tagNodes = [];
+  for (let i = tags.length - 1; i >= 0; i -= 1) {
+    const label = tags[i];
+    const pillW = Math.round(label.length * 6.9 + 18);
+    cursorX -= pillW;
+    tagNodes.unshift(
+      `<rect x="${cursorX}" y="19" width="${pillW}" height="22" rx="4" fill="#0d0f12" stroke="#23262e" stroke-width="1" />`,
+      `<text x="${cursorX + pillW / 2}" y="33.5" text-anchor="middle" fill="#8b949e" font-family="${MONO_FONT}" font-size="10.8">${escapeXml(label)}</text>`
+    );
+    cursorX -= 7;
+  }
+
+  const titleX = 24;
+  const titleText = escapeXml(trimAtWord(project.title, 34));
+  // Place status indicator right after title using conservative width estimate.
+  const statusX = Math.min(cursorX - 88, titleX + Math.round(project.title.length * 9.8) + 18);
+
+  const summaryRaw = project.description || "Repository details sync from GitHub.";
+  const summaryText = escapeXml(trimAtWord(summaryRaw, 108));
+
+  const updatedText = project.pushedAt ? `Updated ${project.pushedAt.slice(0, 10)}` : "Active project";
+  const actionLabel = project.liveUrl ? "Live demo ↗" : project.repoUrl ? "Source ↗" : "";
+  const actionColor = project.liveUrl ? "#58a6ff" : "#8b949e";
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${escapeXml(project.title)}">
+  <title>${escapeXml(project.title)}</title>
+  <rect x="0.5" y="0.5" width="${width - 1}" height="${height - 1}" rx="6" fill="#111317" stroke="#23262e" stroke-width="1" />
+
+  <!-- Top row: title, quiet status, and up to 4 monospace tags -->
+  <text x="${titleX}" y="35.5" fill="#e6edf3" font-family="${SANS_FONT}" font-size="17" font-weight="600" letter-spacing="-0.2">${titleText}</text>
+  <g transform="translate(${statusX}, 25)">
+    <circle cx="4" cy="5" r="3.2" fill="${statusColor}">${dotAnim}</circle>
+    <text x="13" y="8.8" fill="${statusColor}" font-family="${MONO_FONT}" font-size="11">${statusLabel}</text>
+  </g>
+  ${tagNodes.join("\n  ")}
+
+  <!-- Middle row: concise summary -->
+  <text x="24" y="68" fill="#8b949e" font-family="${SANS_FONT}" font-size="13.5">${summaryText}</text>
+
+  <!-- Bottom row: hairline divider and quiet metadata -->
+  <line x1="24" y1="90" x2="${width - 24}" y2="90" stroke="#23262e" stroke-width="1" />
+  <text x="24" y="112" fill="#6e7681" font-family="${MONO_FONT}" font-size="11">${escapeXml(updatedText)}</text>
+  ${actionLabel ? `<text x="${width - 24}" y="112" text-anchor="end" fill="${actionColor}" font-family="${MONO_FONT}" font-size="11">${escapeXml(actionLabel)}</text>` : ""}
+</svg>
+`;
+}
+
+async function syncProjectCards(activeProjects) {
+  await mkdir(CARDS_DIR, { recursive: true });
+  const keepFiles = new Set();
+
+  for (const project of activeProjects) {
+    const filename = `card-${project.id}.svg`;
+    keepFiles.add(filename);
+    const cardPath = path.join(CARDS_DIR, filename);
+    const svg = renderCardSvg(project);
+    let existing = "";
+    try {
+      existing = await readFile(cardPath, "utf8");
+    } catch {
+      existing = "";
+    }
+    if (existing !== svg) {
+      await writeFile(cardPath, svg, "utf8");
     }
   }
 
-  const parts = [];
-  if (project.status) parts.push(`**${escapeText(project.status)}**`);
-  if (links.length) parts.push(links.join(" · "));
-  if (tags.length) parts.push(tags.join(" · "));
-  return parts.join(" — ");
+  const entries = await readdir(CARDS_DIR);
+  for (const name of entries) {
+    if (name.startsWith("card-") && name.endsWith(".svg") && !keepFiles.has(name)) {
+      await unlink(path.join(CARDS_DIR, name));
+    }
+  }
+}
+
+function formatMetaRow(project) {
+  const links = [];
+  if (project.liveUrl) links.push(`[Live Demo](${project.liveUrl})`);
+  if (project.repoUrl) links.push(`[Repository](${project.repoUrl})`);
+  return links.join(" · ");
 }
 
 function renderCurrentWork(projects) {
@@ -320,22 +426,25 @@ function renderCurrentWork(projects) {
 
   return sorted
     .map((project) => {
-      const lines = [`### ${escapeText(project.title)}`, formatMetaRow(project)];
-      if (project.description) {
-        lines.push("", escapeText(project.description));
-      }
+      const targetUrl = project.liveUrl || project.repoUrl;
+      const imgTag = `<img src="./assets/cards/card-${project.id}.svg" alt="${escapeXml(project.title)}" width="100%" />`;
+      const cardBlock = targetUrl ? `<a href="${targetUrl}">${imgTag}</a>` : imgTag;
+      const meta = formatMetaRow(project);
+
+      const lines = [cardBlock];
+      if (meta) lines.push("", meta);
       lines.push("", "<details open>", "<summary>Key Features & Highlights</summary>", "");
       if (project.features.length > 0) {
         for (const feat of project.features) {
           lines.push(`- ${feat}`);
         }
       } else {
-        lines.push("- Feature summary will populate automatically once a public README defines highlights.");
+        lines.push("- Highlights will populate automatically once a public README lists key features.");
       }
       lines.push("", "</details>");
       return lines.join("\n");
     })
-    .join("\n\n---\n\n");
+    .join("\n\n");
 }
 
 function renderPastWork(projects) {
@@ -350,17 +459,19 @@ function renderPastWork(projects) {
   return sorted
     .map((project) => {
       const dateLabel = project.pushedAt ? project.pushedAt.slice(0, 10) : "n/a";
-      const summaryParts = [escapeText(project.title), `updated ${dateLabel}`];
-      const meta = formatMetaRow(project);
+      const metaParts = [];
+      const links = formatMetaRow(project);
+      if (links) metaParts.push(links);
+      const tags = collectTags(project, 4).map((t) => `\`${escapeText(t)}\``).join(" · ");
+      if (tags) metaParts.push(tags);
+
       const lines = [
         "<details>",
-        `<summary><strong>${summaryParts[0]}</strong> · ${summaryParts[1]}</summary>`,
+        `<summary><strong>${escapeText(project.title)}</strong> · updated ${dateLabel}</summary>`,
         "",
-        meta,
       ];
-      if (project.description) {
-        lines.push("", escapeText(project.description));
-      }
+      if (metaParts.length) lines.push(metaParts.join(" — "));
+      if (project.description) lines.push("", escapeText(project.description));
       if (project.features.length > 0) {
         lines.push("");
         for (const feat of project.features) {
@@ -390,7 +501,7 @@ function renderTopics(projects) {
     return a[0].localeCompare(b[0]);
   });
   if (sorted.length === 0) {
-    return "`systems` · `web-architecture` · `local-first` · `byok`";
+    return "`systems` · `web-apps` · `local-first` · `byok`";
   }
   return sorted.map(([tag]) => `\`${escapeText(tag)}\``).join(" · ");
 }
@@ -440,8 +551,10 @@ async function main() {
   const merged = mergeProjects(customProjects, publicRepos);
   const current = merged.filter((p) => p.group === "current");
   const past = merged.filter((p) => p.group === "past");
-  const syncDate = new Date().toISOString().slice(0, 10);
 
+  await syncProjectCards(current);
+
+  const syncDate = new Date().toISOString().slice(0, 10);
   let updated = readme;
   updated = replaceBetweenMarkers(
     updated,
@@ -470,9 +583,9 @@ async function main() {
 
   if (updated !== readme) {
     await writeFile(README_PATH, updated, "utf8");
-    console.log(`Updated README.md (${publicRepos.length} public repo(s), ${current.length} current, ${past.length} past).`);
+    console.log(`Updated README.md and ${current.length} card SVG(s) (${publicRepos.length} public repo(s), ${past.length} past).`);
   } else {
-    console.log("README.md is already up to date.");
+    console.log(`README.md is already up to date (${current.length} card SVG(s) checked).`);
   }
 }
 
