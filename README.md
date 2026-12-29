@@ -35,6 +35,20 @@ pub const FAHAD: Engineer = Engineer {
 ## Project Showcase
 
 <!-- AUTO-CURRENT-WORK:START -->
+<a href="https://obhin-web.vercel.app"><img src="./assets/cards/card-obhin-web.svg" alt="Obhin-web" width="100%" /></a>
+
+[Live Demo](https://obhin-web.vercel.app) · [Repository](https://github.com/mhkh361/Obhin-web)
+
+<details open>
+<summary>Key Features & Highlights</summary>
+
+- Multi-provider BYOK API hub supporting Gemini, NVIDIA NIM, DeepSeek, Groq, OpenAI, OpenRouter, and local Ollama endpoints.
+- AES-256-GCM key encryption helpers in lib/crypto.ts and endpoint handshake checks via /api/keys/test.
+- Toggleable skills directory with open-source creator attribution backed by Prisma and PostgreSQL.
+- Zero-PII analytics schema tracking only aggregate page views and OS download totals with no user accounts or IPs.
+
+</details>
+
 <a href="https://mhkh361.github.io/habit-ledger/"><img src="./assets/cards/card-habit-ledger.svg" alt="Habit Ledger" width="100%" /></a>
 
 [Live Demo](https://mhkh361.github.io/habit-ledger/) · [Repository](https://github.com/mhkh361/habit-ledger)
@@ -48,23 +62,12 @@ pub const FAHAD: Engineer = Engineer {
 - Adaptive Cognitive Advice: Real-time rhythm suggestions based on your daily block completions and streak milestones.
 
 </details>
-
-<a href="https://obhin-web.vercel.app"><img src="./assets/cards/card-obhin-web.svg" alt="Obhin-web" width="100%" /></a>
-
-[Live Demo](https://obhin-web.vercel.app) · [Repository](https://github.com/mhkh361/Obhin-web)
-
-<details open>
-<summary>Key Features & Highlights</summary>
-
-- Highlights will populate automatically once a public README lists key features.
-
-</details>
 <!-- AUTO-CURRENT-WORK:END -->
 
 ## Topics & Core Expertise
 
 <!-- AUTO-TOPICS:START -->
-`local-first` · `ai-workspace` · `byok` · `habit-tracker` · `javascript` · `pwa` · `typescript` · `web-audio`
+`javascript` · `typescript` · `ai-workspace` · `byok` · `habit-tracker` · `local-first` · `nextjs` · `prisma` · `pwa` · `web-audio`
 <!-- AUTO-TOPICS:END -->
 
 ## Earlier / Past Work
